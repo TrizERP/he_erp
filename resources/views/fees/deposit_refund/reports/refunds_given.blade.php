@@ -13,10 +13,21 @@
             $grade_id = $data['grade_id'] ?? '';
             $standard_id = $data['standard_id'] ?? '';
             $division_id = $data['division_id'] ?? '';
+            $admission_year = $data['admission_year'] ?? '';
         @endphp
         <div class="card">
             <form method="get" class="row">
                 {{ App\Helpers\SearchChain('4', 'single', 'grade,std,div', $grade_id, $standard_id, $division_id) }}
+                @php $academicYears = session('academicYears', []); @endphp
+                <div class="col-md-3 form-group">
+                    <label>Admission Year</label>
+                    <select name="admission_year" class="form-control">
+                        <option value="">--Select--</option>
+                        @foreach ($academicYears as $year)
+                            <option value="{{ $year->syear }}" {{ $admission_year == $year->syear ? 'selected' : '' }}>{{ $year->syear }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <div class="col-md-3 form-group">
                     <label>From Date</label>
                     <input type="text" name="from_date" value="{{ $data['from_date'] }}" class="form-control mydatepicker" autocomplete="off">
@@ -55,6 +66,7 @@
                         <th>Accounts Head</th>
                         <th>Principal</th>
                         <th>Paid On</th>
+                        <th>Receiver Name</th>
                         <th>Remarks</th>
                         <th>Document</th>
                     </tr>
@@ -78,6 +90,7 @@
                             <td>{{ $row->accounts_head_name }}</td>
                             <td>{{ $row->principal_name }}</td>
                             <td>{{ $row->paid_date }}</td>
+                            <td>{{ $row->receiver_name }}</td>
                             <td>{{ $row->payment_reference }}</td>
                             <td>
                                 @if(!empty($row->supporting_document))
@@ -95,7 +108,7 @@
                     <tr>
                         <th colspan="8" class="text-right">Total Refunded</th>
                         <th>{{ number_format($data['total_refunded'], 2) }}</th>
-                        <th colspan="8"></th>
+                        <th colspan="9"></th>
                     </tr>
                     </tfoot>
                 </table>

@@ -61,6 +61,7 @@
                             <th>{{ App\Helpers\get_string('standard','request')}}</th>
                             <th>{{ App\Helpers\get_string('division','request')}}</th>
                             <th>Mobile No.</th>
+                            <th>Cheque/D.D.No</th>
                             <!-- <th>Uniquie Id</th> -->
                             @if(isset($data['other_fee_title']))
                                  @foreach($data['other_fee_title'] as $key => $otherhead)
@@ -95,6 +96,7 @@
                             <td>{{$fees_value['standard_name']}}</td>
                             <td>{{$fees_value['division_name']}}</td>
                             <td>{{$fees_value['mobile']}}</td>
+                            <td>{{$fees_value['cheque_dd_no'] ?? ''}}</td>
                             <!-- <td>{{$fees_value['uniqueid']}}</td>  -->
                             @if(isset($data['other_fee_title']))
                                  @foreach($data['other_fee_title'] as $key => $otherhead)
@@ -126,8 +128,9 @@
                             <td></td>
                             <td></td>
                             <td></td>
-                            <td></td>                           
-                            <td></td>                           
+                            <td></td>
+                            <td></td>
+                            <td></td>
                             <td>Total</td>
                             @if(isset($data['other_fee_title']))
                                  @foreach($data['other_fee_title'] as $key => $otherhead)                                    
@@ -163,7 +166,6 @@
                 extend: 'pdfHtml5',
                 title: 'Other Fees Report',
                 orientation: 'landscape',
-                pageSize: 'LEGAL',                
                 pageSize: 'A0',
                 exportOptions: {                   
                      columns: ':visible'                             

@@ -38,6 +38,7 @@ class depositRefundController extends Controller
         $standard = $request->input('standard');
         $division = $request->input('division');
         $enrollment_no = $request->input('enrollment_no');
+        $admission_year = $request->input('admission_year');
         $syear = $request->session()->get('syear');
         $sub_institute_id = $request->session()->get('sub_institute_id');
         $marking_period_id = session()->get('term_id');
@@ -56,6 +57,9 @@ class depositRefundController extends Controller
         }
         if ($enrollment_no != '') {
             $extraSearchArray['tblstudent.enrollment_no'] = $enrollment_no;
+        }
+        if ($admission_year != '') {
+            $extraSearchArray['tblstudent.admission_year'] = $admission_year;
         }
 
         $extraSearchArray['tblstudent_enrollment.syear'] = $syear;
@@ -86,6 +90,7 @@ class depositRefundController extends Controller
             $res['standard_id'] = $standard;
             $res['division_id'] = $division;
             $res['enrollment_no'] = $enrollment_no;
+            $res['admission_year'] = $admission_year;
 
             return is_mobile($type, "fees/deposit_refund/index", $res, "view");
         }

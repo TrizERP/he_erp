@@ -76,7 +76,7 @@ class otherfeesReportController extends Controller
 
         $other_feesData = tblstudentModel::selectRaw("tblstudent.id,CONCAT_WS(' ',tblstudent.first_name,tblstudent.middle_name,tblstudent.last_name) AS
             student_name,academic_section.title as grade,standard.name as standard_name,division.name as division_name,tblstudent.enrollment_no,
-            tblstudent.mobile,$other_head_title_column tblstudent.uniqueid,fp.reciept_id,fp.receiptdate")
+            tblstudent.mobile,$other_head_title_column tblstudent.uniqueid,fp.reciept_id,fp.receiptdate,fp.cheque_dd_no")
             ->join('tblstudent_enrollment', 'tblstudent.id', '=', 'tblstudent_enrollment.student_id')
             ->join('academic_section', 'academic_section.id', '=', 'tblstudent_enrollment.grade_id')
             ->join('standard', 'standard.id', '=', 'tblstudent_enrollment.standard_id')
