@@ -13,11 +13,22 @@
             $grade_id = $data['grade_id'] ?? '';
             $standard_id = $data['standard_id'] ?? '';
             $division_id = $data['division_id'] ?? '';
+            $admission_year = $data['admission_year'] ?? '';
         @endphp
         <div class="card">
             <form action="{{ route('deposit_refund_report_unclaimed_deposits') }}" method="get">
                 <div class="row">
                     {{ App\Helpers\SearchChain('4', 'single', 'grade,std,div', $grade_id, $standard_id, $division_id) }}
+                    @php $academicYears = session('academicYears', []); @endphp
+                    <div class="col-md-4 form-group">
+                        <label>Admission Year</label>
+                        <select name="admission_year" class="form-control">
+                            <option value="">--Select--</option>
+                            @foreach ($academicYears as $year)
+                                <option value="{{ $year->syear }}" {{ $admission_year == $year->syear ? 'selected' : '' }}>{{ $year->syear }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                     <div class="col-md-12 form-group">
                         <center>
                             <input type="submit" name="submit" value="Search" class="btn btn-success">

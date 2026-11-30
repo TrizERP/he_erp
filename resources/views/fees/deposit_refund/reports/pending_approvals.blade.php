@@ -47,6 +47,7 @@
                         <th>Request No</th>
                         <th>Student</th>
                         <th>Enrollment No.</th>
+                        <th>Receiver Name</th>
                         <th>Final Amount</th>
                         <th>Current Status</th>
                         <th>Bank Name</th>
@@ -64,6 +65,7 @@
                             <td>{{ $row->request_no }}</td>
                             <td>{{ $row->student_name }}</td>
                             <td>{{ $row->enrollment_no }}</td>
+                            <td>{{ $row->receiver_name }}</td>
                             <td>{{ number_format($row->final_refund_amount, 2) }}</td>
                             <td>{{ $row->status_title }}</td>
                             <td>{{ $row->bank_name }}</td>

@@ -74,6 +74,7 @@ class depositRefundReportController extends Controller
         $grade = $request->input('grade');
         $standard = $request->input('standard');
         $division = $request->input('division');
+        $admission_year = $request->input('admission_year');
 
         if (!$request->has('submit')) {
             $res['status_code'] = 1;
@@ -85,6 +86,7 @@ class depositRefundReportController extends Controller
             $res['grade_id'] = $grade;
             $res['standard_id'] = $standard;
             $res['division_id'] = $division;
+            $res['admission_year'] = $admission_year;
             $res['total_refunded'] = 0;
 
             return is_mobile($type, "fees/deposit_refund/reports/refunds_given", $res, "view");
@@ -120,6 +122,12 @@ class depositRefundReportController extends Controller
         if ($to_date != '') {
             $query->whereDate('dr.paid_date', '<=', $to_date);
         }
+        if ($admission_year != '') {
+            $query->where(function($q) use ($admission_year) {
+                $q->where('s.admission_year', $admission_year)
+                  ->orWhere('ls.admission_year', $admission_year);
+            });
+        }
 
         // Legacy refunds carry no grade/standard/division, so a class filter excludes them.
         if ($grade != '' || $standard != '' || $division != '') {
@@ -150,6 +158,7 @@ class depositRefundReportController extends Controller
         $res['grade_id'] = $grade;
         $res['standard_id'] = $standard;
         $res['division_id'] = $division;
+        $res['admission_year'] = $admission_year;
         $res['total_refunded'] = array_sum(array_column($data, 'final_refund_amount'));
 
         return is_mobile($type, "fees/deposit_refund/reports/refunds_given", $res, "view");
@@ -223,6 +232,7 @@ class depositRefundReportController extends Controller
         $grade = $request->input('grade');
         $standard = $request->input('standard');
         $division = $request->input('division');
+        $admission_year_filter = $request->input('admission_year');
         $hasClassFilter = $grade != '' || $standard != '' || $division != '';
         $searched = $request->has('submit');
 
@@ -237,6 +247,7 @@ class depositRefundReportController extends Controller
             $res['grade_id'] = $grade;
             $res['standard_id'] = $standard;
             $res['division_id'] = $division;
+            $res['admission_year'] = $admission_year_filter;
 
             return is_mobile($type, "fees/deposit_refund/reports/unclaimed_deposits", $res, "view");
         }
@@ -263,6 +274,10 @@ class depositRefundReportController extends Controller
         }
         if ($division != '') {
             $leftQuery->where('se.section_id', $division);
+        }
+
+        if ($admission_year_filter != '') {
+            $leftQuery->where('s.admission_year', $admission_year_filter);
         }
 
         $leftStudents = $leftQuery->get();
@@ -338,6 +353,7 @@ class depositRefundReportController extends Controller
         $res['grade_id'] = $grade;
         $res['standard_id'] = $standard;
         $res['division_id'] = $division;
+        $res['admission_year'] = $admission_year_filter;
 
         return is_mobile($type, "fees/deposit_refund/reports/unclaimed_deposits", $res, "view");
     }
@@ -423,6 +439,8 @@ class depositRefundReportController extends Controller
         $res['message'] = "Success";
         $res['student'] = $student;
         $res['statement'] = $data;
+        $res['receipts'] = $receipts;
+        $res['refunds'] = $refunds;
         $res['collected'] = isset($collected) ? $collected : 0;
         $res['returned'] = isset($returned) ? $returned : 0;
         $res['balance'] = (isset($collected) ? $collected : 0) - (isset($returned) ? $returned : 0);

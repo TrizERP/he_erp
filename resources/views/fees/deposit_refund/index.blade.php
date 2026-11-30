@@ -13,7 +13,7 @@
         </div>
 
         @php
-            $grade_id = $standard_id = $division_id = $enrollment_no = '';
+            $grade_id = $standard_id = $division_id = $enrollment_no = $admission_year = '';
             if (isset($data['grade_id'])) {
                 $grade_id = $data['grade_id'];
                 $standard_id = $data['standard_id'];
@@ -21,6 +21,9 @@
             }
             if (isset($data['enrollment_no'])) {
                 $enrollment_no = $data['enrollment_no'];
+            }
+            if (isset($data['admission_year'])) {
+                $admission_year = $data['admission_year'];
             }
         @endphp
 
@@ -43,6 +46,16 @@
                     <div class="col-md-4 form-group">
                         <label>Enrollment No</label>
                         <input type="text" name="enrollment_no" value="{{ $enrollment_no }}" class="form-control">
+                    </div>
+                    @php $academicYears = session('academicYears', []); @endphp
+                    <div class="col-md-4 form-group">
+                        <label>Admission Year</label>
+                        <select name="admission_year" class="form-control">
+                            <option value="">--Select--</option>
+                            @foreach ($academicYears as $year)
+                                <option value="{{ $year->syear }}" {{ $admission_year == $year->syear ? 'selected' : '' }}>{{ $year->syear }}</option>
+                            @endforeach
+                        </select>
                     </div>
                     <div class="col-md-12 form-group">
                         <center>

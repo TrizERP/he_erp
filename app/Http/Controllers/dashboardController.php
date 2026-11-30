@@ -79,11 +79,13 @@ class dashboardController extends Controller
                             ->where('s.sub_institute_id', '=', $sub_institute_id)
                             ->where('s.marking_period_id', '=', $marking_period_id); // added on 03-03-2025
                     })
+                    ->join("academic_section as ac", "ac.id", "=", "se.grade_id")
                     ->where([
                         ["ts.sub_institute_id", "=", $sub_institute_id],
                         ["se.syear", "=", $syear],
                         ["se.end_date", "=", null],
                     ])
+                    ->where("ac.title", "!=", "Alumni")
                     ->get()
                     ->toArray();
 
