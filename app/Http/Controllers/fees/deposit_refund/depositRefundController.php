@@ -62,30 +62,67 @@ class depositRefundController extends Controller
             $extraSearchArray['tblstudent.admission_year'] = $admission_year;
         }
 
-        $extraSearchArray['tblstudent_enrollment.syear'] = $syear;
         $extraSearchArray['tblstudent.sub_institute_id'] = $sub_institute_id;
 
-        $studentData = tblstudentModel::selectRaw("tblstudent.id,CONCAT_WS(' ',tblstudent.last_name,tblstudent.first_name,tblstudent.middle_name) AS student_name,
-            academic_section.title as grade,standard.name as standard_name,division.name as division_name,tblstudent.enrollment_no,tblstudent.mobile")
-            ->join('tblstudent_enrollment', 'tblstudent.id', '=', 'tblstudent_enrollment.student_id')
-            ->join('academic_section', 'academic_section.id', '=', 'tblstudent_enrollment.grade_id')
-            ->join('standard', function ($join) use ($marking_period_id) {
-                $join->on('standard.id', '=', 'tblstudent_enrollment.standard_id');
-                if (!is_null($marking_period_id)) {
-                    $join->where('standard.marking_period_id', $marking_period_id);
-                }
-            })
-            ->join('division', 'division.id', '=', 'tblstudent_enrollment.section_id')
-            ->where($extraSearchArray)
-            ->whereRaw($extraSearchArrayRaw)
-            ->orderByRaw('standard.sort_order, division.id, tblstudent.enrollment_no')
-            ->get()
-            ->toArray();
+$studentData = tblstudentModel::query()
+    ->selectRaw("
+        tblstudent.id,
+        CONCAT_WS(' ', tblstudent.last_name, tblstudent.first_name, tblstudent.middle_name) AS student_name,
+        academic_section.title AS grade,
+        standard.name AS standard_name,
+        division.name AS division_name,
+        tblstudent.enrollment_no,
+        tblstudent.mobile
+    ")
+    ->join('fees_collect', 'fees_collect.student_id', '=', 'tblstudent.id')
+    ->join('tblstudent_enrollment', function ($join) {
+        $join->on('tblstudent_enrollment.student_id', '=', 'fees_collect.student_id')
+            ->on('tblstudent_enrollment.standard_id', '=', 'fees_collect.standard_id')
+            ->on('tblstudent_enrollment.syear', '=', 'fees_collect.syear');
+    })
+    ->join('academic_section', 'academic_section.id', '=', 'tblstudent_enrollment.grade_id')
+    ->join('standard', 'standard.id', '=', 'tblstudent_enrollment.standard_id')
+    ->join('division', 'division.id', '=', 'tblstudent_enrollment.section_id')
+    ->where('fees_collect.sub_institute_id', $sub_institute_id)
+    ->where('fees_collect.is_deleted', 'N')
+    ->where('fees_collect.deposit', '>', 0)
+    ->where('tblstudent.sub_institute_id', $sub_institute_id)
+    ->where($extraSearchArray)
+    ->whereRaw($extraSearchArrayRaw)
+    ->orderByRaw('standard.sort_order, division.id, tblstudent.enrollment_no')
+    ->get()
+    ->toArray();            
 
-        if (count($studentData) > 0) {
+        // studentData already contains only ERP students with deposit > 0 (whereExists in query above)
+        $combinedData = $studentData;
+
+        // Fallback: student not in ERP at all — search legacy table directly
+        if (count($combinedData) == 0) {
+            $legacyQuery = DB::table('deposite_lagacy_students')
+                ->where('security_deposit', '>', 0);
+            if ($enrollment_no != '') {
+                $legacyQuery->where('enrollment_no', $enrollment_no);
+            }
+            if ($admission_year != '') {
+                $legacyQuery->where('admission_year', $admission_year);
+            }
+            foreach ($legacyQuery->get() as $legacy) {
+                $combinedData[] = [
+                    'id'            => 'legacy_' . $legacy->id,
+                    'student_name'  => $legacy->student_name,
+                    'enrollment_no' => $legacy->enrollment_no,
+                    'standard_name' => $legacy->semester,
+                    'division_name' => $legacy->student_quota,
+                    'is_legacy'     => true,
+                    'legacy_id'     => $legacy->id,
+                ];
+            }
+        }
+
+        if (count($combinedData) > 0) {
             $res['status_code'] = 1;
             $res['message'] = "Success";
-            $res['student_data'] = $studentData;
+            $res['student_data'] = $combinedData;
             $res['grade_id'] = $grade;
             $res['standard_id'] = $standard;
             $res['division_id'] = $division;
@@ -95,43 +132,10 @@ class depositRefundController extends Controller
             return is_mobile($type, "fees/deposit_refund/index", $res, "view");
         }
 
-        // If not found in ERP, search in legacy students table
-        $legacyQuery = DB::table('deposite_lagacy_students');
-        if ($enrollment_no != '') {
-            $legacyQuery->where('enrollment_no', $enrollment_no);
-        }
+        $res['status_code'] = 0;
+        $res['message'] = "No student found, please check your search panel.";
 
-        $legacyData = $legacyQuery->get()->toArray();
-
-        if (count($legacyData) == 0) {
-            $res['status_code'] = 0;
-            $res['message'] = "No student found, please check your search panel.";
-
-            return is_mobile($type, "deposit_refund.index", $res, "redirect");
-        }
-
-        $legacyStudentData = [];
-        foreach ($legacyData as $key => $legacy) {
-            $legacyStudentData[] = [
-                'id' => 'legacy_' . $legacy->id,
-                'student_name' => $legacy->student_name,
-                'enrollment_no' => $legacy->enrollment_no,
-                'standard_name' => $legacy->semester,
-                'division_name' => $legacy->student_quota,
-                'is_legacy' => true,
-                'legacy_id' => $legacy->id,
-            ];
-        }
-
-        $res['status_code'] = 1;
-        $res['message'] = "Success";
-        $res['student_data'] = $legacyStudentData;
-        $res['grade_id'] = $grade;
-        $res['standard_id'] = $standard;
-        $res['division_id'] = $division;
-        $res['enrollment_no'] = $enrollment_no;
-
-        return is_mobile($type, "fees/deposit_refund/index", $res, "view");
+        return is_mobile($type, "deposit_refund.index", $res, "redirect");
     }
 
     /**
@@ -632,9 +636,15 @@ class depositRefundController extends Controller
         }
 
         $row = DB::table('tblstudent as s')
+            ->join('fees_collect as f', 'f.student_id', '=', 's.id')
             ->join('tblstudent_enrollment as se', function ($join) {
                 $join->whereRaw('se.student_id = s.id AND s.sub_institute_id = se.sub_institute_id');
             })
+            ->join('tblstudent_enrollment', function ($join) {
+                $join->on('se.student_id', '=', 'f.student_id')
+                    ->on('se.standard_id', '=', 'f.standard_id')
+                    ->on('se.syear', '=', 'f.syear');
+                })
             ->join('academic_section as aa', 'aa.id', '=', 'se.grade_id')
             ->join('standard as st', 'st.id', '=', 'se.standard_id')
             ->join('division as d', function ($join) {
@@ -644,9 +654,11 @@ class depositRefundController extends Controller
                 s.father_name, s.enrollment_no, s.mobile, s.admission_date as admission,
                 CONCAT_WS('/',st.name,d.name) AS stddiv, se.grade_id, se.standard_id as std_id, se.section_id as div_id")
             ->where('s.id', $student_id)
-            ->where('se.syear', $syear)
+            //->where('se.syear', $syear)
+            //->whereNull('se.end_date')
             ->where('s.sub_institute_id', $sub_institute_id)
-            ->whereNull('se.end_date')
+            ->where('f.is_deleted', 'N')
+            ->where('f.deposit', '>', 0)
             ->orderByDesc('se.id')
             ->first();
 

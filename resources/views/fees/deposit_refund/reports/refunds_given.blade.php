@@ -52,11 +52,10 @@
                     <tr>
                         <th>Voucher No</th>
                         <th>Request No</th>
-                        <th>Section</th>
+                        <th>Enrollment No.</th>
+                        <th>Student</th>
                         <th>Semester</th>
                         <th>Division</th>
-                        <th>Student</th>
-                        <th>Enrollment No.</th>
                         <th>Admission Year</th>
                         <th>Final Amount</th>
                         <th>Bank Name</th>
@@ -76,13 +75,12 @@
                         <tr>
                             <td>{{ $row->voucher_no }}</td>
                             <td>{{ $row->request_no }}</td>
-                            <td>{{ $row->section_name }}</td>
+                            <td>{{ $row->enrollment_no }}</td>
+                            <td>{{ $row->student_name }}</td>
                             <td>{{ $row->semester_name }}</td>
                             <td>{{ $row->division_name }}</td>
-                            <td>{{ $row->student_name }}</td>
-                            <td>{{ $row->enrollment_no }}</td>
                             <td>{{ $row->admission_year }}</td>
-                            <td>{{ number_format($row->final_refund_amount, 2) }}</td>
+                            <td>{{ $row->final_refund_amount }}</td>
                             <td>{{ $row->bank_name }}</td>
                             <td>{{ $row->bank_branch }}</td>
                             <td>{{ $row->bank_account_number }}</td>
@@ -106,9 +104,9 @@
                     </tbody>
                     <tfoot>
                     <tr>
-                        <th colspan="8" class="text-right">Total Refunded</th>
-                        <th>{{ number_format($data['total_refunded'], 2) }}</th>
-                        <th colspan="9"></th>
+                        <th colspan="7" class="text-right">Total Refunded</th>
+                        <th>{{ $data['total_refunded'] }}</th>
+                        <th colspan="10"></th>
                     </tr>
                     </tfoot>
                 </table>
@@ -195,10 +193,10 @@
                             typeof i === 'number' ?
                                 i : 0;
                     };
-                    var total = api.column(8, {page: 'current'}).data().reduce(function (a, b) {
+                    var total = api.column(7, {page: 'current'}).data().reduce(function (a, b) {
                         return intVal(a) + intVal(b);
                     }, 0);
-                    $(api.column(8).footer()).html(total.toFixed(2));
+                    $(api.column(7).footer()).html(total.toFixed(2));
                     // columns 9-15 are bank/remarks/etc — no footer sum needed
                 }
             });
