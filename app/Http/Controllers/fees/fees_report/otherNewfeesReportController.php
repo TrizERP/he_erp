@@ -105,6 +105,7 @@ class otherNewfeesReportController extends Controller
                 c.deduction_remarks,
                 c.deduction_date,
                 c.payment_mode,
+                c.cheque_dd_no,
                 c.receipt_id,
                 c.id,
                 CONCAT_WS(' ', u.first_name, u.last_name) AS created_by

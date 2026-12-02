@@ -112,6 +112,7 @@
                             <th>Receipt No.</th>
                             <th>Remark</th>
                             <th>Payment Mode</th>
+                            <th>Cheque/D.D.No</th>
                             <th>Received Date</th>
                             <th>Paid Amount</th>
                             <th>Collect By</th>
@@ -150,6 +151,7 @@
                                 @endif
                             </td>
                             <td>{{$fees_value['payment_mode']}}</td>
+                            <td>{{$fees_value['cheque_dd_no'] ?? ''}}</td>
                             <td>{{date('d-m-Y',strtotime($fees_value['deduction_date']))}}</td>
                             <td>{{$fees_value['deduction_amount']}}</td>
                             <td>{{$fees_value['created_by']}}</td>
@@ -164,6 +166,7 @@
                         @endforeach
                         <tr class="font-weight-bold">
                             <td>{{$j++}}</td>
+                            <td></td>
                             <td></td>
                             <td></td>
                             <td></td>
@@ -290,7 +293,6 @@
                 extend: 'pdfHtml5',
                 title: 'Other Fees Report',
                 orientation: 'landscape',
-                pageSize: 'LEGAL',
                 pageSize: 'A0',
                 exportOptions: {
                      columns: ':visible'
