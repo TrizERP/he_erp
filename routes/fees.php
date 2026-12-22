@@ -34,6 +34,7 @@ use App\Http\Controllers\fees\fees_report\imprestRefundReportController;
 use App\Http\Controllers\fees\fees_report\otherfeesReportController;
 use App\Http\Controllers\fees\fees_report\otherNew_CancelFeesReportController;
 use App\Http\Controllers\fees\fees_report\otherNewfeesReportController;
+use App\Http\Controllers\fees\deposit_refund\depositStatusReportController;
 use App\Http\Controllers\fees\fees_report\tallyExportReportController;
 use App\Http\Controllers\fees\fees_title\fees_title_controller;
 use App\Http\Controllers\fees\feesReceiptBookMasterController;
@@ -205,6 +206,12 @@ Route::get('payphi', function ($id = null) {
         Route::get('deposit_refund_report/unclaimed_deposits', 'unclaimedDeposits')->name('deposit_refund_report_unclaimed_deposits');
         Route::get('deposit_refund_report/student_statement/{student_id}', 'studentStatement')->name('deposit_refund_report_student_statement');
         Route::get('deposit_refund_report/deductions_made', 'deductionsMade')->name('deposit_refund_report_deductions_made');
+    });
+
+    // Deposit Status Report
+    Route::controller(depositStatusReportController::class)->group(function () {
+        Route::get('deposit_refund_report/deposit_status_report', 'index')->name('deposit_status_report');
+        Route::post('deposit_refund_report/deposit_status_report', 'show')->name('deposit_status_report_show');
     });
 
 
