@@ -83,8 +83,7 @@ class otherNewfeesReportController extends Controller
             })
             ->join('tblstudent_enrollment as se', function ($join) {
                 $join->on('se.student_id', '=', 's.id')
-                     ->on('se.syear', '=', 'c.syear')
-                     ->whereNull('se.end_date');
+                     ->on('se.syear', '=', 'c.syear');//->whereNull('se.end_date');
             })
             ->join('standard as st', 'st.id', '=', 'se.standard_id')
             ->when($marking_period_id, function ($query) use ($marking_period_id) {
